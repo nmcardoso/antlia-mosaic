@@ -1,4 +1,4 @@
-import A from 'https://cdn.jsdelivr.net/npm/aladin-lite@3/dist/aladin.min.js';
+import A from 'https://cdn.jsdelivr.net/npm/aladin-lite@3.9.5/dist/aladin.js';
 
 window.A = A;
 
@@ -275,7 +275,7 @@ function populateProperties(props) {
 async function initAladin() {
   const url = location.href;
   // const hipsURL = url.substring(0, url.lastIndexOf('/', url.length));
-  const hipsURL = 'https://raw.githubusercontent.com/nmcardoso/antlia-mosaic/refs/heads/hips/';
+  const hipsURL = 'https://raw.githubusercontent.com/nmcardoso/antlia-mosaic/refs/heads/hips';
 
   const props = await fetchProperties(hipsURL);
   if (props) {
@@ -285,7 +285,10 @@ async function initAladin() {
 
   A.init.then(() => {
     let aladin;
-    aladin = A.aladin('#aladin-container');
+    aladin = A.aladin('#aladin-container', {
+      cooFrame: 'ICRSd',
+      showCooGridControl: true,
+    });
 
     let ra = 157.42113;
     let dec = -35.32579;
@@ -297,14 +300,8 @@ async function initAladin() {
       if ('hips_initial_fov' in props) fov = parseFloat(props['hips_initial_fov']);
     }
 
-    const survey = aladin.createImageSurvey(
-      'S-PLUS Antlia',
-      'S-PLUS Antlia',
-      hipsURL,
-      'equatorial',
-      10
-    );
-    aladin.setImageLayer(survey, { cooFrame: 'ICRSd', showCooGridControl: true });
+    const survey = A.imageHiPS(hipsURL, { name: 'S-PLUS Antlia' });
+    aladin.setBaseImageLayer(survey);
     aladin.gotoRaDec(ra, dec);
     aladin.setFov(fov);
 
